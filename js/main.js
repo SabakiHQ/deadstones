@@ -25,6 +25,9 @@ const parseIterations = (iterations) => {
   return Number.isFinite(count) && count > 0 ? count : 0
 }
 
+// The time alone would give every call within a millisecond the same playouts.
+const getSeed = () => Math.floor(Math.random() * 2 ** 32)
+
 let fetchPath = null
 
 const useFetch = function (path) {
@@ -41,7 +44,7 @@ const guess = async function (data, {finished = false, iterations = 100} = {}) {
     width,
     finished,
     parseIterations(iterations),
-    Date.now(),
+    getSeed(),
   )
 
   return parseVertices(indices, width)
@@ -50,7 +53,7 @@ const guess = async function (data, {finished = false, iterations = 100} = {}) {
 const playTillEnd = async function (data, sign) {
   let wasm = await loadWasm(fetchPath)
   let {newData, width} = parseBoard(data)
-  let values = wasm.playTillEnd(newData, width, sign, Date.now())
+  let values = wasm.playTillEnd(newData, width, sign, getSeed())
 
   return parseGrid(values, width, data.length)
 }
@@ -62,7 +65,7 @@ const getProbabilityMap = async function (data, iterations) {
     newData,
     width,
     parseIterations(iterations),
-    Date.now(),
+    getSeed(),
   )
 
   return parseGrid(values, width, data.length)
