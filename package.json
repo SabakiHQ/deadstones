@@ -38,9 +38,18 @@
     "build": "wasm-pack build --out-dir ./wasm --target nodejs",
     "prepublishOnly": "npm run build",
     "pretest": "npm run build",
-    "test": "tap --allow-incomplete-coverage tests/*.test.js"
+    "test": "tap --allow-incomplete-coverage tests/*.test.js",
+    "format": "prettier \"**/*.{js,mjs,md}\" --write",
+    "format-check": "prettier \"**/*.{js,mjs,md}\" --check"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "bracketSpacing": false,
+    "proseWrap": "always"
   },
   "devDependencies": {
+    "prettier": "^3.10.2",
     "tap": "^21.7.4"
   }
 }
