@@ -18,6 +18,13 @@ const parseGrid = (values, width, height) => {
   })
 }
 
+// The wasm takes the number of playouts as an unsigned integer, for which -1
+// is 4294967295.
+const parseIterations = (iterations) => {
+  let count = Math.floor(+iterations)
+  return Number.isFinite(count) && count > 0 ? count : 0
+}
+
 let fetchPath = null
 
 const useFetch = function (path) {
@@ -29,7 +36,13 @@ const useFetch = function (path) {
 const guess = async function (data, {finished = false, iterations = 100} = {}) {
   let wasm = await loadWasm(fetchPath)
   let {newData, width} = parseBoard(data)
-  let indices = wasm.guess(newData, width, finished, iterations, Date.now())
+  let indices = wasm.guess(
+    newData,
+    width,
+    finished,
+    parseIterations(iterations),
+    Date.now(),
+  )
 
   return parseVertices(indices, width)
 }
@@ -45,7 +58,12 @@ const playTillEnd = async function (data, sign) {
 const getProbabilityMap = async function (data, iterations) {
   let wasm = await loadWasm(fetchPath)
   let {newData, width} = parseBoard(data)
-  let values = wasm.getProbabilityMap(newData, width, iterations, Date.now())
+  let values = wasm.getProbabilityMap(
+    newData,
+    width,
+    parseIterations(iterations),
+    Date.now(),
+  )
 
   return parseGrid(values, width, data.length)
 }

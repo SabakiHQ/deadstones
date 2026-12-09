@@ -1,5 +1,6 @@
 const {test} = require('node:test')
 const assert = require('node:assert/strict')
+const {execFileSync} = require('node:child_process')
 const deadstones = require('..')
 
 // Five columns, three rows: a white stone in an area that Black has walled
@@ -43,5 +44,44 @@ test('should handle boards without points', async () => {
     assert.deepEqual(await deadstones.getFloatingStones(empty), [])
     assert.deepEqual(await deadstones.playTillEnd(empty, 1), empty)
     assert.deepEqual(await deadstones.getProbabilityMap(empty, 10), empty)
+  }
+})
+
+test('should make no playouts for a number of iterations that is not a count', async () => {
+  let zeros = board.map((row) => row.map((_) => 0))
+
+  // As source text, for the script below
+  for (let iterations of [
+    '0',
+    '-1',
+    '-1.5',
+    'NaN',
+    'null',
+    "'many'",
+    'Infinity',
+  ]) {
+    // In a process of its own: taken as an unsigned number, -1 is some four
+    // billion playouts, and they don't yield
+    let output = execFileSync(
+      process.execPath,
+      [
+        '-e',
+        `require('..').getProbabilityMap(${JSON.stringify(board)}, ${iterations})
+          .then(map => console.log(JSON.stringify(map)))`,
+      ],
+      {cwd: __dirname, encoding: 'utf8', timeout: 10000},
+    )
+
+    assert.deepEqual(JSON.parse(output), zeros, iterations)
+  }
+
+  assert.deepEqual(await deadstones.guess(board, {iterations: -1}), [])
+  // A numeric string is a count, and a fraction is rounded down
+  for (let iterations of ['20', 20.9]) {
+    let map = await deadstones.getProbabilityMap(board, iterations)
+    assert.ok(
+      map.flat().some((x) => x !== 0),
+      String(iterations),
+    )
   }
 })
