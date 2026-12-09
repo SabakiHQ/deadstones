@@ -30,6 +30,10 @@
     "./wasm/deadstones_bg.wasm": "./wasm/deadstones_bg.wasm",
     "./package.json": "./package.json"
   },
+  "browser": {
+    "fs": false,
+    "path": false
+  },
   "files": [
     "js",
     "wasm/deadstones_bg.wasm"
