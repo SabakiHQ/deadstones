@@ -1,19 +1,19 @@
-const t = require('tap')
+const {test} = require('node:test')
+const assert = require('node:assert/strict')
 const deadstones = require('..')
 const data = require('./data')
 
-t.test('should not mutate board data', async (t) => {
+test('should not mutate board data', async () => {
   let boardJSON = JSON.stringify(data.finished)
   await deadstones.getFloatingStones(data.finished)
 
-  t.ok(JSON.stringify(data.finished), boardJSON)
-  t.end()
+  assert.ok(JSON.stringify(data.finished), boardJSON)
 })
 
-t.test('finished game', async (t) => {
+test('finished game', async () => {
   let floatingStones = await deadstones.getFloatingStones(data.finished)
 
-  t.same(floatingStones.sort(), [
+  assert.deepEqual(floatingStones.sort(), [
     [10, 5],
     [13, 13],
     [13, 14],
@@ -26,11 +26,10 @@ t.test('finished game', async (t) => {
     [9, 3],
     [9, 5],
   ])
-
-  t.end()
 })
 
-t.test('unfinished game', async (t) => {
-  t.same(await deadstones.getFloatingStones(data.unfinished), [[0, 1]])
-  t.end()
+test('unfinished game', async () => {
+  assert.deepEqual(await deadstones.getFloatingStones(data.unfinished), [
+    [0, 1],
+  ])
 })

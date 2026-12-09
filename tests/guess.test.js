@@ -1,26 +1,26 @@
-const t = require('tap')
+const {test} = require('node:test')
+const assert = require('node:assert/strict')
 const deadstones = require('..')
 const data = require('./data')
 
-t.test('should not mutate board data', async (t) => {
+test('should not mutate board data', async () => {
   let boardJSON = JSON.stringify(data.finished)
   await deadstones.guess(data.finished, {finished: true})
 
-  t.ok(JSON.stringify(data.finished), boardJSON)
-  t.end()
+  assert.ok(JSON.stringify(data.finished), boardJSON)
 })
 
-t.test('should detect some dead stones from unfinished games', async (t) => {
+test('should detect some dead stones from unfinished games', async () => {
   let dead = await deadstones.guess(data.unfinished)
 
-  t.ok(dead.length > 0)
-  t.end()
+  assert.ok(dead.length > 0)
 })
 
-t.test('should detect floating stones from finished games', async (t) => {
+test('should detect floating stones from finished games', async () => {
   let dead = await deadstones.guess(data.finished, {finished: true})
   let floating = await deadstones.getFloatingStones(data.finished)
 
-  t.ok(floating.every((v) => dead.some(([x, y]) => x === v[0] && y === v[1])))
-  t.end()
+  assert.ok(
+    floating.every((v) => dead.some(([x, y]) => x === v[0] && y === v[1])),
+  )
 })

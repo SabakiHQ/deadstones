@@ -1,18 +1,17 @@
-const t = require('tap')
+const {test} = require('node:test')
+const assert = require('node:assert/strict')
 const deadstones = require('..')
 const data = require('./data')
 
-t.test('should not mutate board data', async (t) => {
+test('should not mutate board data', async () => {
   let boardJSON = JSON.stringify(data.finished)
   await deadstones.playTillEnd(data.finished, -1)
 
-  t.ok(JSON.stringify(data.finished), boardJSON)
-  t.end()
+  assert.ok(JSON.stringify(data.finished), boardJSON)
 })
 
-t.test('should not have empty vertices', async (t) => {
+test('should not have empty vertices', async () => {
   let finished = await deadstones.playTillEnd(data.unfinished, 1)
 
-  t.ok(finished.every((row) => row.every((x) => x === 1 || x === -1)))
-  t.end()
+  assert.ok(finished.every((row) => row.every((x) => x === 1 || x === -1)))
 })

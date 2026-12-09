@@ -1,4 +1,5 @@
-const t = require('tap')
+const {test} = require('node:test')
+const assert = require('node:assert/strict')
 const deadstones = require('..')
 
 // Regression tests for dead groups that the Monte Carlo playout used to miss
@@ -68,23 +69,24 @@ const lowerLeftGroup = [
 const containsAll = (dead, group) =>
   group.every(([x, y]) => dead.some(([a, b]) => a === x && b === y))
 
-t.test('issue #10: single-eye group is detected as dead', async (t) => {
+test('issue #10: single-eye group is detected as dead', async () => {
   let dead = await deadstones.guess(singleEye, {
     finished: true,
     iterations: 200,
   })
-  t.ok(containsAll(dead, ringStones), 'all eight ring stones should be dead')
-  t.end()
+  assert.ok(
+    containsAll(dead, ringStones),
+    'all eight ring stones should be dead',
+  )
 })
 
-t.test('issue #7: dead lower-left group is detected', async (t) => {
+test('issue #7: dead lower-left group is detected', async () => {
   let dead = await deadstones.guess(reported7, {
     finished: true,
     iterations: 200,
   })
-  t.ok(
+  assert.ok(
     containsAll(dead, lowerLeftGroup),
     'all eight lower-left stones should be dead',
   )
-  t.end()
 })
