@@ -24,3 +24,19 @@ test('should detect floating stones from finished games', async () => {
     floating.every((v) => dead.some(([x, y]) => x === v[0] && y === v[1])),
   )
 })
+
+test('should not call a stone dead on a tie', async () => {
+  // Without playouts nothing is known about any stone, of either color.
+  for (let finished of [false, true]) {
+    let board = [
+      [1, 0, -1],
+      [0, 0, 0],
+      [-1, 0, 1],
+    ]
+
+    assert.deepEqual(
+      await deadstones.guess(board, {finished, iterations: 0}),
+      [],
+    )
+  }
+})
