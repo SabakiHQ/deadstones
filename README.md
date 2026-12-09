@@ -32,6 +32,10 @@ the first call:
 deadstones.useFetch('./path/to/deadstones_bg.wasm')
 ```
 
+The file is `wasm/deadstones_bg.wasm` in this package. It is loaded once, on the
+first call of any of the functions below; if that fails, the call rejects and
+the next one tries again.
+
 ## Building
 
 Make sure you have the Rust toolchain installed via `rustup`. This project uses
@@ -41,7 +45,7 @@ the native WASM target which you can acquire with:
 $ rustup target add wasm32-unknown-unknown
 ```
 
-Make sure you have [`wasm-pack`](https://rustwasm.github.io/wasm-pack/), a
+Make sure you have [`wasm-pack`](https://wasm-bindgen.github.io/wasm-pack/), a
 current Node.js LTS, and npm installed. Clone this repository and install its
 dependencies with npm:
 
@@ -101,14 +105,21 @@ This module exposes four functions:
 
   - `iterations` `<integer>` _(optional)_ - Default: `100`
 
-    The number of random playthroughs to make.
+    The number of random playthroughs to make. Anything that is not a positive
+    number counts as `0`.
 
-Returns an array of vertices that Sabaki thinks are dead.
+Returns an array of vertices that Sabaki thinks are dead: the stones whose
+points ended up with the other color in more than half of the playthroughs.
+
+This is a guess. In particular, stones in seki are not recognized as alive: in a
+seki every move loses stones, and the random playthroughs make those moves all
+the same.
 
 ### `async deadstones.getProbabilityMap(data, iterations)`
 
 - `data` - [Board data](#board-data)
-- `iterations` `<integer>` - The number of random playthroughs to make.
+- `iterations` `<integer>` - The number of random playthroughs to make. Anything
+  that is not a positive number counts as `0`.
 
 Returns an array of arrays of the same size as `data`. Each entry is a number
 between `-1` and `1` and corresponds to a vertex. A number closer to `-1` is
