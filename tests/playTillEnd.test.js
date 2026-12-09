@@ -7,7 +7,7 @@ test('should not mutate board data', async () => {
   let boardJSON = JSON.stringify(data.finished)
   await deadstones.playTillEnd(data.finished, -1)
 
-  assert.ok(JSON.stringify(data.finished), boardJSON)
+  assert.equal(JSON.stringify(data.finished), boardJSON)
 })
 
 test('should not have empty vertices', async () => {

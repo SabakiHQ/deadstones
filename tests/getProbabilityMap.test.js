@@ -7,7 +7,7 @@ test('should not mutate board data', async () => {
   let boardJSON = JSON.stringify(data.finished)
   await deadstones.getProbabilityMap(data.finished, 50)
 
-  assert.ok(JSON.stringify(data.finished), boardJSON)
+  assert.equal(JSON.stringify(data.finished), boardJSON)
 })
 
 test('should contain values between -1 and 1', async () => {

@@ -7,7 +7,7 @@ test('should not mutate board data', async () => {
   let boardJSON = JSON.stringify(data.finished)
   await deadstones.guess(data.finished, {finished: true})
 
-  assert.ok(JSON.stringify(data.finished), boardJSON)
+  assert.equal(JSON.stringify(data.finished), boardJSON)
 })
 
 test('should detect some dead stones from unfinished games', async () => {
