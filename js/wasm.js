@@ -149,12 +149,7 @@ const make = (wasm) => {
   return result
 }
 
-let loadedWasm = null
-
-module.exports.loadWasm = async function (fetchPath) {
-  // Cached after the first load.
-  if (loadedWasm) return loadedWasm
-
+async function load(fetchPath) {
   // Assigned once the module is instantiated; the import closure below reads it
   // lazily, so it's populated by the time `__wbindgen_start()` runs.
   let wasm
@@ -179,10 +174,20 @@ module.exports.loadWasm = async function (fetchPath) {
     // Browser / explicit path: fetch, never touch `fs`.
     const response = await fetch(fetchPath)
 
+    // Only a status that says the request failed stops us here. Anything else
+    // is left to the compiler, as it always was.
+    if (response.status >= 400) {
+      throw new Error(
+        `Could not load ${fetchPath}: ${response.status} ${response.statusText}`,
+      )
+    }
+
     try {
-      instance = (await WebAssembly.instantiateStreaming(response, imports))
-        .instance
+      instance = (
+        await WebAssembly.instantiateStreaming(response.clone(), imports)
+      ).instance
     } catch (err) {
+      // E.g. not served as application/wasm
       const buffer = await response.arrayBuffer()
       instance = (await WebAssembly.instantiate(buffer, imports)).instance
     }
@@ -190,6 +195,13 @@ module.exports.loadWasm = async function (fetchPath) {
     // Node: read the binary next to this package.
     const {join} = require('path')
     const {readFile} = require('fs')
+
+    if (typeof readFile !== 'function') {
+      throw new Error(
+        'No file system to load deadstones_bg.wasm from. ' +
+          'Call useFetch() with its URL before anything else.',
+      )
+    }
 
     const buffer = await new Promise((resolve, reject) =>
       readFile(
@@ -207,5 +219,20 @@ module.exports.loadWasm = async function (fetchPath) {
   wasm = instance.exports
   wasm.__wbindgen_start()
 
-  return (loadedWasm = make(wasm))
+  return make(wasm)
+}
+
+let loading = null
+
+module.exports.loadWasm = function (fetchPath) {
+  // One load for everyone, including the calls that come while it is under
+  // way. A failed one is forgotten, so that the next call tries again.
+  if (loading == null) {
+    loading = load(fetchPath).catch((err) => {
+      loading = null
+      throw err
+    })
+  }
+
+  return loading
 }
