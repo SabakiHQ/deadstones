@@ -41,6 +41,7 @@
   "scripts": {
     "build": "wasm-pack build --out-dir ./wasm --target nodejs",
     "prepublishOnly": "npm run build",
+    "version": "node ci/sync-cargo-version.js && git add Cargo.toml Cargo.lock",
     "pretest": "npm run build",
     "test": "node --test --test-timeout=60000 --experimental-test-coverage --test-coverage-include=\"js/**\" \"tests/*.test.js\"",
     "format": "prettier \"**/*.{js,mjs,md}\" --write",
