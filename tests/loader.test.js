@@ -35,12 +35,16 @@ function countInstantiations(t) {
 }
 
 // Serves the wasm file under /wasm and /plain (the latter with a content
-// type that streaming compilation refuses), and nothing else.
+// type that streaming compilation refuses), something that is no wasm under
+// /broken, and nothing else.
 async function serve(t) {
   let server = http.createServer((request, response) => {
     let types = {'/wasm': 'application/wasm', '/plain': 'text/plain'}
 
-    if (types[request.url] == null) {
+    if (request.url === '/broken') {
+      response.writeHead(200, {'Content-Type': 'application/wasm'})
+      response.end('not wasm')
+    } else if (types[request.url] == null) {
       response.writeHead(404, {'Content-Type': 'text/html'})
       response.end('<h1>Not Found</h1>')
     } else {
@@ -102,4 +106,14 @@ test('should say so if the wasm cannot be fetched, and try again next time', asy
   assert.deepEqual(await deadstones.getFloatingStones(data.unfinished), [
     [0, 1],
   ])
+})
+
+test('should report what is wrong with a file that is not wasm', async (t) => {
+  let url = await serve(t)
+  let deadstones = load().useFetch(url + '/broken')
+
+  await assert.rejects(
+    deadstones.guess(data.unfinished),
+    WebAssembly.CompileError,
+  )
 })

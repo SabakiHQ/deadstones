@@ -37,6 +37,19 @@ test('should handle boards that are not square', async () => {
   assert.deepEqual(await deadstones.getProbabilityMap(full, 4), full)
 })
 
+test('should only look for floating stones in a finished game', async () => {
+  // Without playouts, the floating stones are all there is to find
+  assert.deepEqual(
+    await deadstones.guess(board, {finished: true, iterations: 0}),
+    [[0, 1]],
+  )
+  assert.deepEqual(
+    await deadstones.guess(board, {finished: false, iterations: 0}),
+    [],
+  )
+  assert.deepEqual(await deadstones.guess(board, {iterations: 0}), [])
+})
+
 test('should handle boards without points', async () => {
   for (let empty of [[], [[]], [[], []]]) {
     assert.deepEqual(await deadstones.guess(empty), [])
