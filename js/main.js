@@ -11,8 +11,8 @@ const parseVertices = (indices, width) =>
     return [x, (i - x) / width]
   })
 
-const parseGrid = (values, width) => {
-  return [...Array(values.length / width)].map((_, y) => {
+const parseGrid = (values, width, height) => {
+  return [...Array(height)].map((_, y) => {
     let start = y * width
     return [...Array(width)].map((_, x) => values[start + x])
   })
@@ -39,7 +39,7 @@ const playTillEnd = async function (data, sign) {
   let {newData, width} = parseBoard(data)
   let values = wasm.playTillEnd(newData, width, sign, Date.now())
 
-  return parseGrid(values, width)
+  return parseGrid(values, width, data.length)
 }
 
 const getProbabilityMap = async function (data, iterations) {
@@ -47,7 +47,7 @@ const getProbabilityMap = async function (data, iterations) {
   let {newData, width} = parseBoard(data)
   let values = wasm.getProbabilityMap(newData, width, iterations, Date.now())
 
-  return parseGrid(values, width)
+  return parseGrid(values, width, data.length)
 }
 
 const getFloatingStones = async function (data) {
