@@ -8,6 +8,7 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+        update-types: [minor, patch]
 
   # The wasm-bindgen bump (issue #11) is exactly what this should keep current:
   # track the Rust crates so the glue doesn't rot on old versions again.
@@ -16,3 +17,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

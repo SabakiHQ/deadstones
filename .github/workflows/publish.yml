@@ -33,7 +33,7 @@ jobs:
       - name: Add wasm target
         run: rustup target add wasm32-unknown-unknown
       - name: Install wasm-pack
-        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+        run: curl https://wasm-bindgen.github.io/wasm-pack/installer/init.sh -sSf | sh
 
       - name: Check tag matches package.json version
         run: |
@@ -48,7 +48,6 @@ jobs:
       - name: Build wasm
         run: npm run build
 
-      # tap's CLI doesn't run on modern Node, so `npm test` runs each suite with node.
       - run: npm test
 
       - name: Publish to npm
