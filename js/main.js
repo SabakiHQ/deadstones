@@ -11,12 +11,22 @@ const parseVertices = (indices, width) =>
     return [x, (i - x) / width]
   })
 
-const parseGrid = (values, width) => {
-  return [...Array(values.length / width)].map((_, y) => {
+const parseGrid = (values, width, height) => {
+  return [...Array(height)].map((_, y) => {
     let start = y * width
     return [...Array(width)].map((_, x) => values[start + x])
   })
 }
+
+// The wasm takes the number of playouts as an unsigned integer, for which -1
+// is 4294967295.
+const parseIterations = (iterations) => {
+  let count = Math.floor(+iterations)
+  return Number.isFinite(count) && count > 0 ? count : 0
+}
+
+// The time alone would give every call within a millisecond the same playouts.
+const getSeed = () => Math.floor(Math.random() * 2 ** 32)
 
 let fetchPath = null
 
@@ -29,7 +39,13 @@ const useFetch = function (path) {
 const guess = async function (data, {finished = false, iterations = 100} = {}) {
   let wasm = await loadWasm(fetchPath)
   let {newData, width} = parseBoard(data)
-  let indices = wasm.guess(newData, width, finished, iterations, Date.now())
+  let indices = wasm.guess(
+    newData,
+    width,
+    finished,
+    parseIterations(iterations),
+    getSeed(),
+  )
 
   return parseVertices(indices, width)
 }
@@ -37,17 +53,22 @@ const guess = async function (data, {finished = false, iterations = 100} = {}) {
 const playTillEnd = async function (data, sign) {
   let wasm = await loadWasm(fetchPath)
   let {newData, width} = parseBoard(data)
-  let values = wasm.playTillEnd(newData, width, sign, Date.now())
+  let values = wasm.playTillEnd(newData, width, sign, getSeed())
 
-  return parseGrid(values, width)
+  return parseGrid(values, width, data.length)
 }
 
 const getProbabilityMap = async function (data, iterations) {
   let wasm = await loadWasm(fetchPath)
   let {newData, width} = parseBoard(data)
-  let values = wasm.getProbabilityMap(newData, width, iterations, Date.now())
+  let values = wasm.getProbabilityMap(
+    newData,
+    width,
+    parseIterations(iterations),
+    getSeed(),
+  )
 
-  return parseGrid(values, width)
+  return parseGrid(values, width, data.length)
 }
 
 const getFloatingStones = async function (data) {

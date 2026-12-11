@@ -7,7 +7,7 @@ test('should not mutate board data', async () => {
   let boardJSON = JSON.stringify(data.finished)
   await deadstones.guess(data.finished, {finished: true})
 
-  assert.ok(JSON.stringify(data.finished), boardJSON)
+  assert.equal(JSON.stringify(data.finished), boardJSON)
 })
 
 test('should detect some dead stones from unfinished games', async () => {
@@ -23,4 +23,20 @@ test('should detect floating stones from finished games', async () => {
   assert.ok(
     floating.every((v) => dead.some(([x, y]) => x === v[0] && y === v[1])),
   )
+})
+
+test('should not call a stone dead on a tie', async () => {
+  // Without playouts nothing is known about any stone, of either color.
+  for (let finished of [false, true]) {
+    let board = [
+      [1, 0, -1],
+      [0, 0, 0],
+      [-1, 0, 1],
+    ]
+
+    assert.deepEqual(
+      await deadstones.guess(board, {finished, iterations: 0}),
+      [],
+    )
+  }
 })

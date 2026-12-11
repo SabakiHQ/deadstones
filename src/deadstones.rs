@@ -30,7 +30,7 @@ pub fn guess(mut board: PseudoBoard, finished: bool, iterations: usize, rand: &m
             .filter_map(|&v| map.get(v).cloned())
             .sum::<f32>() / chain.len() as f32;
 
-        let dead = probability.signum() as Sign == -sign;
+        let dead = probability * (sign as f32) < 0.0;
 
         for c in chain.into_iter() {
             if dead {
@@ -212,6 +212,27 @@ mod tests {
                 dead.contains(&ring_stone),
                 "ring stone {} should be dead; got {:?}", ring_stone, dead
             );
+        }
+    }
+
+    // A chain whose points went to either side equally often is not dead. The
+    // comparison used to go through f32::signum, for which 0.0 is positive, so
+    // an exact tie counted against White only. Without playouts everything is
+    // a tie.
+    #[test]
+    fn a_tie_is_not_dead_for_either_color() {
+        #[rustfmt::skip]
+        let data = vec![
+            B, 0, W,
+            0, 0, 0,
+            W, 0, B,
+        ];
+
+        for finished in [false, true] {
+            let board = PseudoBoard {data: data.clone(), width: 3};
+            let dead = guess(board, finished, 0, &mut Rand::new(1));
+
+            assert!(dead.is_empty(), "nothing should be dead; got {:?}", dead);
         }
     }
 
